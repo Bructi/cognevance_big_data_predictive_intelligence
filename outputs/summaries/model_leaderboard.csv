@@ -1,0 +1,4 @@
+model,roc_auc,cv_auc_mean,cv_auc_std,f1_score,precision,recall
+HistGradientBoosting,0.9532,0.9561,0.0059,0.5112,0.6477,0.4222
+Random Forest,0.9521,0.9552,0.0043,0.4789,0.6538,0.3778
+Logistic Regression,0.9335,0.9398,0.0093,0.4804,0.7101,0.363

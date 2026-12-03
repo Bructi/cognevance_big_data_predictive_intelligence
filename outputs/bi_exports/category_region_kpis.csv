@@ -1,0 +1,26 @@
+region,category,order_count,total_gmv,avg_order_value,return_rate_pct
+North America,Electronics,8934,3253997.89,364.23,4.97
+Europe,Electronics,7161,2567349.98,358.52,5.24
+Asia Pacific,Electronics,6770,2436423.93,359.89,5.39
+North America,Home & Living,6460,1205944.9,186.68,5.17
+Latin America,Electronics,2802,1021683.79,364.63,4.68
+Europe,Home & Living,5104,948120.85,185.76,4.8
+Asia Pacific,Home & Living,4893,909265.64,185.83,4.62
+Middle East,Electronics,2295,815940.65,355.53,4.36
+North America,Fashion,8402,801698.24,95.42,13.96
+Europe,Fashion,6686,633911.9,94.81,14.54
+Asia Pacific,Fashion,6389,619622.5,96.98,13.9
+North America,Sports & Outdoors,3794,540005.67,142.33,5.48
+Europe,Sports & Outdoors,3163,451194.16,142.65,4.3
+Asia Pacific,Sports & Outdoors,2868,409205.03,142.68,5.06
+Latin America,Home & Living,1955,368955.16,188.72,5.17
+North America,Beauty & Health,4537,325955.79,71.84,5.14
+Middle East,Home & Living,1574,286725.23,182.16,4.7
+Europe,Beauty & Health,3644,259507.28,71.21,5.05
+Latin America,Fashion,2589,248061.05,95.81,13.09
+Asia Pacific,Beauty & Health,3398,243085.3,71.54,4.97
+Middle East,Fashion,2071,196958.08,95.1,13.09
+Latin America,Sports & Outdoors,1176,170176.89,144.71,4.85
+Middle East,Sports & Outdoors,914,128559.69,140.66,4.7
+Latin America,Beauty & Health,1315,96092.92,73.07,5.02
+Middle East,Beauty & Health,1106,80584.71,72.86,4.34

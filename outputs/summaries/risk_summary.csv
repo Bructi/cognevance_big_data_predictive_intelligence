@@ -1,0 +1,4 @@
+risk_tier,customers,avg_churn_prob,revenue_at_risk,expected_annual_loss
+High Risk,389,0.81,216165.15,231945.07
+Medium Risk,434,0.46,294362.6,145869.01
+Low Risk,9098,0.02,18508499.48,132692.1

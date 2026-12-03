@@ -1,0 +1,30 @@
+{
+  "warehouse": {
+    "raw_rows": 101000,
+    "duplicates_removed": 1000,
+    "negative_amounts_fixed": 120,
+    "missing_discounts_imputed": 1500,
+    "clean_rows": 100000,
+    "unique_customers": 9921
+  },
+  "total_gmv": 19019027.23,
+  "best_model": "HistGradientBoosting",
+  "best_roc_auc": 0.9532,
+  "clv_metrics": {
+    "r2": 0.9878,
+    "mae": 39.11
+  },
+  "overall_churn_rate_pct": 6.82,
+  "high_risk_revenue": 216165.15,
+  "total_expected_annual_risk": 510506.18,
+  "charts_generated": [
+    "01_monthly_gmv_and_orders.png",
+    "02_category_and_region_gmv.png",
+    "03_payment_method_and_returns.png",
+    "04_roc_curve_model_comparison.png",
+    "05_feature_importance_churn_drivers.png",
+    "06_customer_segments_rfm.png",
+    "07_churn_risk_revenue_exposure.png",
+    "08_cohort_retention_and_clv_matrix.png"
+  ]
+}

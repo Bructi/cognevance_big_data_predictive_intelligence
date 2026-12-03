@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Big Data BI Suite (5 Interactive Dashboards) — Aniket Dhoke</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --primary: #533afd;
+      --primary-deep: #4434d4;
+      --primary-soft: #edecfb;
+      --ink: #0d253d;
+      --ink-secondary: #273951;
+      --ink-mute: #64748d;
+      --canvas: #ffffff;
+      --canvas-soft: #f6f9fc;
+      --hairline: #e3e8ee;
+      --hairline-input: #a8c3de;
+      --ruby: #ea2261;
+      --emerald: #0e9f6e;
+      --amber: #d97706;
+      --shadow-blue: rgba(0, 55, 112, 0.07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--canvas-soft);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tnum { font-variant-numeric: tabular-nums; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--ink);
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; }
+    .badge {
+      background: rgba(83, 58, 253, 0.25);
+      border: 1px solid rgba(185, 185, 249, 0.35);
+      color: #e6e4ff;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+    .dash-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      padding: 0.4rem 0;
+    }
+    .dash-btn {
+      padding: 0.42rem 0.9rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .dash-btn:hover { color: #fff; border-color: rgba(255,255,255,0.4); }
+    .dash-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0d253d 0%, #1c1e54 55%, #533afd 100%);
+      color: #fff;
+      padding: 2.2rem 1.5rem 3.2rem;
+    }
+    .hero-inner { max-width: 1260px; margin: 0 auto; }
+    .hero h1 { margin: 0 0 0.4rem; font-size: 1.9rem; font-weight: 600; letter-spacing: -0.64px; }
+    .hero p { margin: 0; color: #dbeafe; font-size: 0.95rem; }
+
+    .container { max-width: 1260px; margin: -2rem auto 0; padding: 0 1.5rem 3rem; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .kpi-card {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 1.2rem 1.35rem;
+      box-shadow: 0 4px 16px var(--shadow-blue);
+    }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
+    .kpi-label { font-size: 0.82rem; font-weight: 500; color: var(--ink-mute); }
+    .pill-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.15rem 0.55rem;
+      border-radius: 9999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .kpi-value { font-size: 1.55rem; font-weight: 600; letter-spacing: -0.4px; color: var(--ink); }
+
+    .dash-page { display: none; }
+    .dash-page.active { display: block; }
+
+    .panel {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 1.4rem 1.5rem;
+      margin-bottom: 1.35rem;
+      box-shadow: 0 2px 10px var(--shadow-blue);
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .panel-header h2 { margin: 0; font-size: 1.12rem; font-weight: 600; color: var(--ink); }
+    .panel-sub { font-size: 0.84rem; color: var(--ink-mute); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 1.25rem;
+    }
+    .chart-box { position: relative; height: 320px; width: 100%; }
+
+    .slicers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      align-items: flex-end;
+    }
+    .field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 170px; }
+    .field label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      color: var(--ink-mute);
+    }
+    .field select, .field input {
+      padding: 0.52rem 0.75rem;
+      border: 1px solid var(--hairline-input);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.2rem;
+    }
+    .sim-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      background: var(--canvas-soft);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 1.1rem 1.25rem;
+    }
+    .pred-label { font-size: 0.8rem; color: var(--ink-mute); }
+    .pred-val { font-size: 1.45rem; font-weight: 600; margin-top: 0.2rem; color: var(--primary); }
+    .pred-action { font-size: 0.92rem; font-weight: 500; margin-top: 0.25rem; color: var(--ink-secondary); }
+
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.87rem; font-variant-numeric: tabular-nums; }
+    .data-table th, .data-table td { padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--hairline); text-align: left; }
+    .data-table th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      color: var(--ink-mute);
+      background: var(--canvas-soft);
+      font-weight: 600;
+    }
+    .table-wrap { overflow-x: auto; }
+
+    pre.sql-box {
+      background: #0d253d;
+      color: #e2e8f0;
+      padding: 1rem 1.25rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 1.25rem; }
+    .chart-card {
+      margin: 0;
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 0.85rem;
+      background: var(--canvas);
+      cursor: zoom-in;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .chart-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px var(--shadow-blue); }
+    .chart-card img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    .chart-card figcaption { margin-top: 0.6rem; font-size: 0.86rem; color: var(--ink-mute); font-weight: 500; text-align: center; }
+
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(13, 37, 61, 0.82);
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-content { max-width: 1000px; width: 100%; background: #fff; border-radius: 12px; padding: 1rem; text-align: center; }
+    .lightbox-content img { max-width: 100%; max-height: 78vh; border-radius: 6px; }
+    .lightbox-caption { margin-top: 0.6rem; font-weight: 600; color: var(--ink); }
+
+    footer { text-align: center; color: var(--ink-mute); font-size: 0.86rem; padding: 1.5rem 0 2.5rem; }
+    @media (max-width: 640px) { .two-col, .charts-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span>BI &amp; Predictive Suite</span><span class="badge">5 Interactive Dashboards</span></div>
+      <div class="dash-nav">
+        <button class="dash-btn active" onclick="switchDashboard(event, 'dash-1')">1. Executive Overview</button>
+        <button class="dash-btn" onclick="switchDashboard(event, 'dash-2')">2. Churn &amp; Risk AI</button>
+        <button class="dash-btn" onclick="switchDashboard(event, 'dash-3')">3. RFM &amp; Watchlist</button>
+        <button class="dash-btn" onclick="switchDashboard(event, 'dash-4')">4. Category &amp; Payments</button>
+        <button class="dash-btn" onclick="switchDashboard(event, 'dash-5')">5. SQL &amp; BI Exports</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <h1>Big Data Analytics &amp; Predictive Intelligence</h1>
+      <p>Cognevance Technologies &bull; Power BI / Tableau-Style Interactive Suite &bull; DuckDB + Parquet + ML &bull; Prepared by Aniket Dhoke</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Clean Transactions</span><span class="pill-tag">DuckDB OLAP</span></div>
+        <div class="kpi-value tnum">100,000</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Total E-Commerce GMV</span><span class="pill-tag">9,921 Customers</span></div>
+        <div class="kpi-value tnum">$19,019,027</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Best Churn Model</span><span class="pill-tag">AUC 0.9532</span></div>
+        <div class="kpi-value">HistGradientBoosting</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-top"><span class="kpi-label">Expected Annual Risk</span><span class="pill-tag">CLV R² 0.9878</span></div>
+        <div class="kpi-value tnum" style="color: var(--ruby);">$510,506</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD 1: EXECUTIVE OVERVIEW -->
+    <div id="dash-1" class="dash-page active">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Dashboard 1: Executive Revenue &amp; Regional Slicer View</h2>
+            <div class="panel-sub">Filter Region × Category metrics interactively (Power BI style cross-filtering)</div>
+          </div>
+          <div class="slicers">
+            <div class="field">
+              <label for="slicer-region">Region Slicer</label>
+              <select id="slicer-region" onchange="updateExecSlicers()">
+                <option value="ALL" selected>All Regions</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="slicer-category">Category Slicer</label>
+              <select id="slicer-category" onchange="updateExecSlicers()">
+                <option value="ALL" selected>All Categories</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="sim-results" style="margin-bottom: 1.25rem;">
+          <div><div class="pred-label">Filtered GMV</div><div class="pred-val tnum" id="flt-gmv">—</div></div>
+          <div><div class="pred-label">Filtered Orders</div><div class="pred-val tnum" id="flt-orders">—</div></div>
+          <div><div class="pred-label">Filtered Avg Order Value</div><div class="pred-val tnum" id="flt-aov">—</div></div>
+          <div><div class="pred-label">Filtered Return Rate</div><div class="pred-val tnum" id="flt-ret">—</div></div>
+        </div>
+        <div class="two-col">
+          <div class="panel" style="margin:0;">
+            <div class="panel-header"><h2>Monthly GMV &amp; Order Trend</h2></div>
+            <div class="chart-box"><canvas id="chart-monthly"></canvas></div>
+          </div>
+          <div class="panel" style="margin:0;">
+            <div class="panel-header"><h2>GMV by Region (Interactive)</h2></div>
+            <div class="chart-box"><canvas id="chart-regions"></canvas></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD 2: CHURN & RISK AI -->
+    <div id="dash-2" class="dash-page">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Dashboard 2: Live ML Churn Predictor &amp; Risk Intelligence</h2>
+            <div class="panel-sub">Real-time customer scoring using exported StandardScaler + Logistic Regression ML weights</div>
+          </div>
+        </div>
+        <div class="sim-grid">
+          <div class="field"><label for="f-recency">Recency (Days)</label><input id="f-recency" type="number" value="95" min="1" max="730"></div>
+          <div class="field"><label for="f-freq">Order Frequency</label><input id="f-freq" type="number" value="4" min="1" max="100"></div>
+          <div class="field"><label for="f-monetary">Lifetime Spend ($)</label><input id="f-monetary" type="number" value="620" min="10" max="50000"></div>
+          <div class="field"><label for="f-aov">Avg Order Value ($)</label><input id="f-aov" type="number" value="155" min="10" max="5000"></div>
+          <div class="field"><label for="f-tenure">Tenure (Months)</label><input id="f-tenure" type="number" value="10" min="1" max="60"></div>
+          <div class="field"><label for="f-tickets">Support Tickets</label><input id="f-tickets" type="number" value="3" min="0" max="20"></div>
+          <div class="field"><label for="f-session">Avg Session (Min)</label><input id="f-session" type="number" value="8.5" step="0.5" min="1" max="60"></div>
+          <div class="field"><label for="f-return">Return Rate (0–1)</label><input id="f-return" type="number" value="0.20" step="0.05" min="0" max="1"></div>
+          <div class="field"><label for="f-discount">Avg Discount (%)</label><input id="f-discount" type="number" value="12" step="1" min="0" max="50"></div>
+        </div>
+        <div class="sim-results">
+          <div><div class="pred-label">Predicted Churn Probability</div><div class="pred-val tnum" id="sim-prob">—</div></div>
+          <div><div class="pred-label">Risk Tier</div><div class="pred-val" id="sim-tier">—</div></div>
+          <div><div class="pred-label">Recommended Retention Playbook</div><div class="pred-action" id="sim-action">—</div></div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header"><h2>Behavioral Drivers (Feature Importance)</h2></div>
+          <div class="chart-box"><canvas id="chart-importance"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Revenue Exposure by Churn Risk Tier</h2></div>
+          <div class="chart-box"><canvas id="chart-risk"></canvas></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><h2>5-Fold Cross-Validated Model Leaderboard</h2></div>
+        <div class="table-wrap"><table border="1" class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>model</th>
+      <th>roc_auc</th>
+      <th>cv_auc_mean</th>
+      <th>cv_auc_std</th>
+      <th>f1_score</th>
+      <th>precision</th>
+      <th>recall</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>HistGradientBoosting</td>
+      <td>0.9532</td>
+      <td>0.9561</td>
+      <td>0.0059</td>
+      <td>0.5112</td>
+      <td>0.6477</td>
+      <td>0.4222</td>
+    </tr>
+    <tr>
+      <td>Random Forest</td>
+      <td>0.9521</td>
+      <td>0.9552</td>
+      <td>0.0043</td>
+      <td>0.4789</td>
+      <td>0.6538</td>
+      <td>0.3778</td>
+    </tr>
+    <tr>
+      <td>Logistic Regression</td>
+      <td>0.9335</td>
+      <td>0.9398</td>
+      <td>0.0093</td>
+      <td>0.4804</td>
+      <td>0.7101</td>
+      <td>0.3630</td>
+    </tr>
+  </tbody>
+</table></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD 3: RFM & WATCHLIST -->
+    <div id="dash-3" class="dash-page">
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header"><h2>K-Means Customer Segments (Total Revenue)</h2></div>
+          <div class="chart-box"><canvas id="chart-segments"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Segment Churn Rate (%)</h2></div>
+          <div class="chart-box"><canvas id="chart-seg-churn"></canvas></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><h2>Customer Personas &amp; Risk Summary</h2></div>
+        <div class="table-wrap"><table border="1" class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>segment</th>
+      <th>customers</th>
+      <th>avg_monetary</th>
+      <th>avg_frequency</th>
+      <th>avg_recency_days</th>
+      <th>churn_rate_pct</th>
+      <th>total_revenue</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Champions</td>
+      <td>1871</td>
+      <td>3898.05</td>
+      <td>19.37</td>
+      <td>36.69</td>
+      <td>0.16</td>
+      <td>7293258.52</td>
+    </tr>
+    <tr>
+      <td>At-Risk High-Value</td>
+      <td>3364</td>
+      <td>1605.37</td>
+      <td>8.76</td>
+      <td>70.73</td>
+      <td>1.72</td>
+      <td>5400449.97</td>
+    </tr>
+    <tr>
+      <td>Loyal Growth</td>
+      <td>3350</td>
+      <td>1606.88</td>
+      <td>8.70</td>
+      <td>70.48</td>
+      <td>5.13</td>
+      <td>5383047.82</td>
+    </tr>
+    <tr>
+      <td>Dormant / Price-Sensitive</td>
+      <td>1336</td>
+      <td>705.29</td>
+      <td>3.85</td>
+      <td>322.08</td>
+      <td>33.23</td>
+      <td>942270.92</td>
+    </tr>
+  </tbody>
+</table></div>
+        <div class="table-wrap" style="margin-top:1rem;"><table border="1" class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>risk_tier</th>
+      <th>customers</th>
+      <th>avg_churn_prob</th>
+      <th>revenue_at_risk</th>
+      <th>expected_annual_loss</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>High Risk</td>
+      <td>389</td>
+      <td>0.81</td>
+      <td>216165.15</td>
+      <td>231945.07</td>
+    </tr>
+    <tr>
+      <td>Medium Risk</td>
+      <td>434</td>
+      <td>0.46</td>
+      <td>294362.60</td>
+      <td>145869.01</td>
+    </tr>
+    <tr>
+      <td>Low Risk</td>
+      <td>9098</td>
+      <td>0.02</td>
+      <td>18508499.48</td>
+      <td>132692.10</td>
+    </tr>
+  </tbody>
+</table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Top 25 Watchlist (Highest Expected Annual Revenue-at-Risk)</h2>
+            <div class="panel-sub">Live search by customer ID, region, segment, or risk tier</div>
+          </div>
+          <input id="watchlist-search" type="text" placeholder="Filter watchlist..." oninput="filterWatchlist()" style="width:280px; padding:0.5rem 0.75rem; border:1px solid var(--hairline-input); border-radius:8px; font-size:0.88rem;">
+        </div>
+        <div class="table-wrap"><table border="1" class="dataframe data-table" id="watchlist-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>customer_id</th>
+      <th>region</th>
+      <th>segment</th>
+      <th>recency_days</th>
+      <th>frequency</th>
+      <th>monetary_value</th>
+      <th>predicted_annual_clv</th>
+      <th>churn_probability</th>
+      <th>expected_revenue_at_risk</th>
+      <th>risk_tier</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>CUST009075</td>
+      <td>Asia Pacific</td>
+      <td>Dormant / Price-Sensitive</td>
+      <td>491</td>
+      <td>5</td>
+      <td>2417.18</td>
+      <td>13858.56</td>
+      <td>0.9048</td>
+      <td>12539.23</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST003663</td>
+      <td>Latin America</td>
+      <td>At-Risk High-Value</td>
+      <td>146</td>
+      <td>13</td>
+      <td>2082.53</td>
+      <td>8192.42</td>
+      <td>0.6298</td>
+      <td>5159.59</td>
+      <td>Medium Risk</td>
+    </tr>
+    <tr>
+      <td>CUST002428</td>
+      <td>Asia Pacific</td>
+      <td>Loyal Growth</td>
+      <td>110</td>
+      <td>12</td>
+      <td>2246.88</td>
+      <td>8801.40</td>
+      <td>0.5613</td>
+      <td>4940.23</td>
+      <td>Medium Risk</td>
+    </tr>
+    <tr>
+      <td>CUST005988</td>
+      <td>Europe</td>
+      <td>Loyal Growth</td>
+      <td>147</td>
+      <td>6</td>
+      <td>872.85</td>
+      <td>5324.81</td>
+      <td>0.8782</td>
+      <td>4676.25</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST007409</td>
+      <td>Asia Pacific</td>
+      <td>Champions</td>
+      <td>128</td>
+      <td>15</td>
+      <td>4087.34</td>
+      <td>7197.83</td>
+      <td>0.6425</td>
+      <td>4624.61</td>
+      <td>Medium Risk</td>
+    </tr>
+    <tr>
+      <td>CUST005880</td>
+      <td>North America</td>
+      <td>Dormant / Price-Sensitive</td>
+      <td>266</td>
+      <td>8</td>
+      <td>1622.16</td>
+      <td>4854.23</td>
+      <td>0.8577</td>
+      <td>4163.47</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST008845</td>
+      <td>Asia Pacific</td>
+      <td>Dormant / Price-Sensitive</td>
+      <td>310</td>
+      <td>2</td>
+      <td>1965.36</td>
+      <td>4675.01</td>
+      <td>0.8655</td>
+      <td>4046.22</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST008463</td>
+      <td>Asia Pacific</td>
+      <td>Dormant / Price-Sensitive</td>
+      <td>309</td>
+      <td>5</td>
+      <td>1153.05</td>
+      <td>4693.71</td>
+      <td>0.8597</td>
+      <td>4035.18</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST000588</td>
+      <td>Europe</td>
+      <td>Loyal Growth</td>
+      <td>155</td>
+      <td>11</td>
+      <td>2382.82</td>
+      <td>5847.63</td>
+      <td>0.6815</td>
+      <td>3985.16</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST009399</td>
+      <td>Asia Pacific</td>
+      <td>Loyal Growth</td>
+      <td>110</td>
+      <td>5</td>
+      <td>1307.07</td>
+      <td>3929.68</td>
+      <td>0.9462</td>
+      <td>3718.26</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST002144</td>
+      <td>Asia Pacific</td>
+      <td>Dormant / Price-Sensitive</td>
+      <td>391</td>
+      <td>6</td>
+      <td>1861.00</td>
+      <td>5598.50</td>
+      <td>0.6559</td>
+      <td>3672.06</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST007564</td>
+      <td>Europe</td>
+      <td>At-Risk High-Value</td>
+      <td>118</td>
+      <td>3</td>
+      <td>1057.33</td>
+      <td>4241.73</td>
+      <td>0.8646</td>
+      <td>3667.40</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST000158</td>
+      <td>Asia Pacific</td>
+      <td>Dormant / Price-Sensitive</td>
+      <td>288</td>
+      <td>5</td>
+      <td>1266.72</td>
+      <td>5105.82</td>
+      <td>0.7131</td>
+      <td>3640.96</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST001178</td>
+      <td>Europe</td>
+      <td>Dormant / Price-Sensitive</td>
+      <td>258</td>
+      <td>4</td>
+      <td>1589.07</td>
+      <td>4863.31</td>
+      <td>0.6757</td>
+      <td>3286.14</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST009129</td>
+      <td>North America</td>
+      <td>Loyal Growth</td>
+      <td>180</td>
+      <td>3</td>
+      <td>792.57</td>
+      <td>4734.97</td>
+      <td>0.6931</td>
+      <td>3281.81</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST005749</td>
+      <td>Middle East</td>
+      <td>Champions</td>
+      <td>281</td>
+      <td>12</td>
+      <td>3919.76</td>
+      <td>15485.02</td>
+      <td>0.2090</td>
+      <td>3236.37</td>
+      <td>Low Risk</td>
+    </tr>
+    <tr>
+      <td>CUST001127</td>
+      <td>Europe</td>
+      <td>Dormant / Price-Sensitive</td>
+      <td>255</td>
+      <td>5</td>
+      <td>974.74</td>
+      <td>5853.11</td>
+      <td>0.5458</td>
+      <td>3194.63</td>
+      <td>Medium Risk</td>
+    </tr>
+    <tr>
+      <td>CUST003234</td>
+      <td>North America</td>
+      <td>Dormant / Price-Sensitive</td>
+      <td>259</td>
+      <td>2</td>
+      <td>624.68</td>
+      <td>3740.78</td>
+      <td>0.8519</td>
+      <td>3186.77</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST000160</td>
+      <td>Asia Pacific</td>
+      <td>Dormant / Price-Sensitive</td>
+      <td>520</td>
+      <td>4</td>
+      <td>1546.91</td>
+      <td>3693.17</td>
+      <td>0.8513</td>
+      <td>3144.00</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST003417</td>
+      <td>Asia Pacific</td>
+      <td>Loyal Growth</td>
+      <td>129</td>
+      <td>11</td>
+      <td>2462.79</td>
+      <td>9754.03</td>
+      <td>0.3182</td>
+      <td>3103.73</td>
+      <td>Medium Risk</td>
+    </tr>
+    <tr>
+      <td>CUST003554</td>
+      <td>Europe</td>
+      <td>Dormant / Price-Sensitive</td>
+      <td>215</td>
+      <td>3</td>
+      <td>743.17</td>
+      <td>4537.84</td>
+      <td>0.6604</td>
+      <td>2996.79</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST001448</td>
+      <td>Europe</td>
+      <td>Loyal Growth</td>
+      <td>183</td>
+      <td>6</td>
+      <td>1075.68</td>
+      <td>4229.05</td>
+      <td>0.6896</td>
+      <td>2916.35</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST005068</td>
+      <td>Europe</td>
+      <td>Dormant / Price-Sensitive</td>
+      <td>598</td>
+      <td>1</td>
+      <td>486.52</td>
+      <td>2977.20</td>
+      <td>0.9706</td>
+      <td>2889.67</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST000637</td>
+      <td>Asia Pacific</td>
+      <td>Dormant / Price-Sensitive</td>
+      <td>220</td>
+      <td>3</td>
+      <td>908.28</td>
+      <td>3736.51</td>
+      <td>0.7698</td>
+      <td>2876.37</td>
+      <td>High Risk</td>
+    </tr>
+    <tr>
+      <td>CUST006947</td>
+      <td>Asia Pacific</td>
+      <td>Champions</td>
+      <td>114</td>
+      <td>13</td>
+      <td>4341.99</td>
+      <td>10784.00</td>
+      <td>0.2490</td>
+      <td>2685.22</td>
+      <td>Low Risk</td>
+    </tr>
+  </tbody>
+</table></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD 4: CATEGORY & PAYMENTS -->
+    <div id="dash-4" class="dash-page">
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-header"><h2>Category GMV &amp; Return Rate</h2></div>
+          <div class="chart-box"><canvas id="chart-categories"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><h2>Payment Method GMV Share</h2></div>
+          <div class="chart-box"><canvas id="chart-payments"></canvas></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><h2>Region × Category Granular Matrix</h2></div>
+        <div class="table-wrap"><table border="1" class="dataframe data-table">
+  <thead>
+    <tr style="text-align: right;">
+      <th>region</th>
+      <th>category</th>
+      <th>order_count</th>
+      <th>total_gmv</th>
+      <th>avg_order_value</th>
+      <th>return_rate_pct</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>North America</td>
+      <td>Electronics</td>
+      <td>8934</td>
+      <td>3253997.89</td>
+      <td>364.23</td>
+      <td>4.97</td>
+    </tr>
+    <tr>
+      <td>Europe</td>
+      <td>Electronics</td>
+      <td>7161</td>
+      <td>2567349.98</td>
+      <td>358.52</td>
+      <td>5.24</td>
+    </tr>
+    <tr>
+      <td>Asia Pacific</td>
+      <td>Electronics</td>
+      <td>6770</td>
+      <td>2436423.93</td>
+      <td>359.89</td>
+      <td>5.39</td>
+    </tr>
+    <tr>
+      <td>North America</td>
+      <td>Home &amp; Living</td>
+      <td>6460</td>
+      <td>1205944.90</td>
+      <td>186.68</td>
+      <td>5.17</td>
+    </tr>
+    <tr>
+      <td>Latin America</td>
+      <td>Electronics</td>
+      <td>2802</td>
+      <td>1021683.79</td>
+      <td>364.63</td>
+      <td>4.68</td>
+    </tr>
+    <tr>
+      <td>Europe</td>
+      <td>Home &amp; Living</td>
+      <td>5104</td>
+      <td>948120.85</td>
+      <td>185.76</td>
+      <td>4.80</td>
+    </tr>
+    <tr>
+      <td>Asia Pacific</td>
+      <td>Home &amp; Living</td>
+      <td>4893</td>
+      <td>909265.64</td>
+      <td>185.83</td>
+      <td>4.62</td>
+    </tr>
+    <tr>
+      <td>Middle East</td>
+      <td>Electronics</td>
+      <td>2295</td>
+      <td>815940.65</td>
+      <td>355.53</td>
+      <td>4.36</td>
+    </tr>
+    <tr>
+      <td>North America</td>
+      <td>Fashion</td>
+      <td>8402</td>
+      <td>801698.24</td>
+      <td>95.42</td>
+      <td>13.96</td>
+    </tr>
+    <tr>
+      <td>Europe</td>
+      <td>Fashion</td>
+      <td>6686</td>
+      <td>633911.90</td>
+      <td>94.81</td>
+      <td>14.54</td>
+    </tr>
+    <tr>
+      <td>Asia Pacific</td>
+      <td>Fashion</td>
+      <td>6389</td>
+      <td>619622.50</td>
+      <td>96.98</td>
+      <td>13.90</td>
+    </tr>
+    <tr>
+      <td>North America</td>
+      <td>Sports &amp; Outdoors</td>
+      <td>3794</td>
+      <td>540005.67</td>
+      <td>142.33</td>
+      <td>5.48</td>
+    </tr>
+    <tr>
+      <td>Europe</td>
+      <td>Sports &amp; Outdoors</td>
+      <td>3163</td>
+      <td>451194.16</td>
+      <td>142.65</td>
+      <td>4.30</td>
+    </tr>
+    <tr>
+      <td>Asia Pacific</td>
+      <td>Sports &amp; Outdoors</td>
+      <td>2868</td>
+      <td>409205.03</td>
+      <td>142.68</td>
+      <td>5.06</td>
+    </tr>
+    <tr>
+      <td>Latin America</td>
+      <td>Home &amp; Living</td>
+      <td>1955</td>
+      <td>368955.16</td>
+      <td>188.72</td>
+      <td>5.17</td>
+    </tr>
+    <tr>
+      <td>North America</td>
+      <td>Beauty &amp; Health</td>
+      <td>4537</td>
+      <td>325955.79</td>
+      <td>71.84</td>
+      <td>5.14</td>
+    </tr>
+    <tr>
+      <td>Middle East</td>
+      <td>Home &amp; Living</td>
+      <td>1574</td>
+      <td>286725.23</td>
+      <td>182.16</td>
+      <td>4.70</td>
+    </tr>
+    <tr>
+      <td>Europe</td>
+      <td>Beauty &amp; Health</td>
+      <td>3644</td>
+      <td>259507.28</td>
+      <td>71.21</td>
+      <td>5.05</td>
+    </tr>
+    <tr>
+      <td>Latin America</td>
+      <td>Fashion</td>
+      <td>2589</td>
+      <td>248061.05</td>
+      <td>95.81</td>
+      <td>13.09</td>
+    </tr>
+    <tr>
+      <td>Asia Pacific</td>
+      <td>Beauty &amp; Health</td>
+      <td>3398</td>
+      <td>243085.30</td>
+      <td>71.54</td>
+      <td>4.97</td>
+    </tr>
+    <tr>
+      <td>Middle East</td>
+      <td>Fashion</td>
+      <td>2071</td>
+      <td>196958.08</td>
+      <td>95.10</td>
+      <td>13.09</td>
+    </tr>
+    <tr>
+      <td>Latin America</td>
+      <td>Sports &amp; Outdoors</td>
+      <td>1176</td>
+      <td>170176.89</td>
+      <td>144.71</td>
+      <td>4.85</td>
+    </tr>
+    <tr>
+      <td>Middle East</td>
+      <td>Sports &amp; Outdoors</td>
+      <td>914</td>
+      <td>128559.69</td>
+      <td>140.66</td>
+      <td>4.70</td>
+    </tr>
+    <tr>
+      <td>Latin America</td>
+      <td>Beauty &amp; Health</td>
+      <td>1315</td>
+      <td>96092.92</td>
+      <td>73.07</td>
+      <td>5.02</td>
+    </tr>
+    <tr>
+      <td>Middle East</td>
+      <td>Beauty &amp; Health</td>
+      <td>1106</td>
+      <td>80584.71</td>
+      <td>72.86</td>
+      <td>4.34</td>
+    </tr>
+  </tbody>
+</table></div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD 5: SQL, BI EXPORTS & GALLERY -->
+    <div id="dash-5" class="dash-page">
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Dashboard 5: DuckDB OLAP SQL &amp; Power BI / Tableau Connector Exports</h2>
+            <div class="panel-sub">Pre-aggregated star-schema CSVs ready in outputs/bi_exports/ for Power BI Desktop &amp; Tableau</div>
+          </div>
+        </div>
+        <pre class="sql-box">WITH tx_agg AS (
+    SELECT
+        customer_id,
+        ANY_VALUE(region) AS region,
+        MAX(tenure_months) AS tenure_months,
+        MAX(support_tickets) AS support_tickets,
+        ROUND(AVG(session_minutes), 1) AS avg_session_minutes,
+        COUNT(*) AS frequency,
+        ROUND(SUM(net_amount), 2) AS monetary_value,
+        DATEDIFF('day', MAX(order_date), DATE '2026-01-01') AS recency_days,
+        MAX(churned) AS churned
+    FROM clean_transactions
+    GROUP BY customer_id
+)
+SELECT *, ROUND(monetary_value / GREATEST(tenure_months, 1), 2) AS monthly_spend_velocity
+FROM tx_agg;</pre>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Static Publication Charts (Click to Zoom)</h2>
+            <div class="panel-sub">All 8 Matplotlib/Seaborn PNG exports from outputs/charts/</div>
+          </div>
+        </div>
+        <div class="charts-grid">
+        <figure class="chart-card" onclick="openLightbox('../outputs/charts/01_monthly_gmv_and_orders.png', '01 Monthly Gmv And Orders')">
+            <img src="../outputs/charts/01_monthly_gmv_and_orders.png" alt="01 Monthly Gmv And Orders" loading="lazy">
+            <figcaption>01 Monthly Gmv And Orders</figcaption>
+        </figure>
+        
+
+        <figure class="chart-card" onclick="openLightbox('../outputs/charts/02_category_and_region_gmv.png', '02 Category And Region Gmv')">
+            <img src="../outputs/charts/02_category_and_region_gmv.png" alt="02 Category And Region Gmv" loading="lazy">
+            <figcaption>02 Category And Region Gmv</figcaption>
+        </figure>
+        
+
+        <figure class="chart-card" onclick="openLightbox('../outputs/charts/03_payment_method_and_returns.png', '03 Payment Method And Returns')">
+            <img src="../outputs/charts/03_payment_method_and_returns.png" alt="03 Payment Method And Returns" loading="lazy">
+            <figcaption>03 Payment Method And Returns</figcaption>
+        </figure>
+        
+
+        <figure class="chart-card" onclick="openLightbox('../outputs/charts/04_roc_curve_model_comparison.png', '04 Roc Curve Model Comparison')">
+            <img src="../outputs/charts/04_roc_curve_model_comparison.png" alt="04 Roc Curve Model Comparison" loading="lazy">
+            <figcaption>04 Roc Curve Model Comparison</figcaption>
+        </figure>
+        
+
+        <figure class="chart-card" onclick="openLightbox('../outputs/charts/05_feature_importance_churn_drivers.png', '05 Feature Importance Churn Drivers')">
+            <img src="../outputs/charts/05_feature_importance_churn_drivers.png" alt="05 Feature Importance Churn Drivers" loading="lazy">
+            <figcaption>05 Feature Importance Churn Drivers</figcaption>
+        </figure>
+        
+
+        <figure class="chart-card" onclick="openLightbox('../outputs/charts/06_customer_segments_rfm.png', '06 Customer Segments Rfm')">
+            <img src="../outputs/charts/06_customer_segments_rfm.png" alt="06 Customer Segments Rfm" loading="lazy">
+            <figcaption>06 Customer Segments Rfm</figcaption>
+        </figure>
+        
+
+        <figure class="chart-card" onclick="openLightbox('../outputs/charts/07_churn_risk_revenue_exposure.png', '07 Churn Risk Revenue Exposure')">
+            <img src="../outputs/charts/07_churn_risk_revenue_exposure.png" alt="07 Churn Risk Revenue Exposure" loading="lazy">
+            <figcaption>07 Churn Risk Revenue Exposure</figcaption>
+        </figure>
+        
+
+        <figure class="chart-card" onclick="openLightbox('../outputs/charts/08_cohort_retention_and_clv_matrix.png', '08 Cohort Retention And Clv Matrix')">
+            <img src="../outputs/charts/08_cohort_retention_and_clv_matrix.png" alt="08 Cohort Retention And Clv Matrix" loading="lazy">
+            <figcaption>08 Cohort Retention And Clv Matrix</figcaption>
+        </figure>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="lightbox" class="lightbox" onclick="this.classList.remove('open')">
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="">
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <footer>Cognevance Technologies &bull; Level 3 Big Data &amp; Predictive Intelligence Suite &bull; Aniket Dhoke</footer>
+
+  <script>
+    const BI = {"monthly": [{"year_month": "2024-01", "total_orders": 4142, "active_customers": 3279, "total_gmv": 806661.8, "avg_order_value": 194.75, "return_rate_pct": 7.94}, {"year_month": "2024-02", "total_orders": 3984, "active_customers": 3172, "total_gmv": 755885.45, "avg_order_value": 189.73, "return_rate_pct": 7.35}, {"year_month": "2024-03", "total_orders": 4332, "active_customers": 3346, "total_gmv": 831062.35, "avg_order_value": 191.84, "return_rate_pct": 7.32}, {"year_month": "2024-04", "total_orders": 4234, "active_customers": 3339, "total_gmv": 811506.48, "avg_order_value": 191.66, "return_rate_pct": 6.99}, {"year_month": "2024-05", "total_orders": 4322, "active_customers": 3390, "total_gmv": 819423.54, "avg_order_value": 189.59, "return_rate_pct": 8.05}, {"year_month": "2024-06", "total_orders": 4213, "active_customers": 3287, "total_gmv": 793868.39, "avg_order_value": 188.43, "return_rate_pct": 6.34}, {"year_month": "2024-07", "total_orders": 4193, "active_customers": 3260, "total_gmv": 792418.3, "avg_order_value": 188.99, "return_rate_pct": 7.08}, {"year_month": "2024-08", "total_orders": 4229, "active_customers": 3318, "total_gmv": 820892.81, "avg_order_value": 194.11, "return_rate_pct": 7.71}, {"year_month": "2024-09", "total_orders": 4101, "active_customers": 3249, "total_gmv": 782178.65, "avg_order_value": 190.73, "return_rate_pct": 7.12}, {"year_month": "2024-10", "total_orders": 4323, "active_customers": 3390, "total_gmv": 824224.43, "avg_order_value": 190.66, "return_rate_pct": 7.43}, {"year_month": "2024-11", "total_orders": 4126, "active_customers": 3212, "total_gmv": 773316.49, "avg_order_value": 187.43, "return_rate_pct": 7.25}, {"year_month": "2024-12", "total_orders": 4222, "active_customers": 3287, "total_gmv": 798114.72, "avg_order_value": 189.04, "return_rate_pct": 7.91}, {"year_month": "2025-01", "total_orders": 4215, "active_customers": 3274, "total_gmv": 790813.12, "avg_order_value": 187.62, "return_rate_pct": 7.0}, {"year_month": "2025-02", "total_orders": 3903, "active_customers": 3096, "total_gmv": 739765.68, "avg_order_value": 189.54, "return_rate_pct": 7.64}, {"year_month": "2025-03", "total_orders": 4214, "active_customers": 3299, "total_gmv": 807926.28, "avg_order_value": 191.72, "return_rate_pct": 7.36}, {"year_month": "2025-04", "total_orders": 4185, "active_customers": 3287, "total_gmv": 821822.71, "avg_order_value": 196.37, "return_rate_pct": 6.86}, {"year_month": "2025-05", "total_orders": 4154, "active_customers": 3284, "total_gmv": 792507.66, "avg_order_value": 190.78, "return_rate_pct": 7.34}, {"year_month": "2025-06", "total_orders": 4188, "active_customers": 3277, "total_gmv": 792314.24, "avg_order_value": 189.19, "return_rate_pct": 6.9}, {"year_month": "2025-07", "total_orders": 4294, "active_customers": 3353, "total_gmv": 820727.59, "avg_order_value": 191.13, "return_rate_pct": 6.75}, {"year_month": "2025-08", "total_orders": 4204, "active_customers": 3277, "total_gmv": 791699.9, "avg_order_value": 188.32, "return_rate_pct": 7.35}, {"year_month": "2025-09", "total_orders": 4085, "active_customers": 3180, "total_gmv": 766874.46, "avg_order_value": 187.73, "return_rate_pct": 7.91}, {"year_month": "2025-10", "total_orders": 4147, "active_customers": 3220, "total_gmv": 777635.4, "avg_order_value": 187.52, "return_rate_pct": 8.17}, {"year_month": "2025-11", "total_orders": 4011, "active_customers": 3138, "total_gmv": 760370.42, "avg_order_value": 189.57, "return_rate_pct": 7.11}, {"year_month": "2025-12", "total_orders": 3979, "active_customers": 3144, "total_gmv": 747016.36, "avg_order_value": 187.74, "return_rate_pct": 6.99}], "regions": [{"region": "North America", "order_count": 32127, "customers": 3205, "total_gmv": 6127602.49, "avg_order_value": 190.73}, {"region": "Europe", "order_count": 25758, "customers": 2584, "total_gmv": 4860084.17, "avg_order_value": 188.68}, {"region": "Asia Pacific", "order_count": 24318, "customers": 2388, "total_gmv": 4617602.4, "avg_order_value": 189.88}, {"region": "Latin America", "order_count": 9837, "customers": 967, "total_gmv": 1904969.81, "avg_order_value": 193.65}, {"region": "Middle East", "order_count": 7960, "customers": 777, "total_gmv": 1508768.36, "avg_order_value": 189.54}], "categories": [{"category": "Electronics", "order_count": 27962, "total_gmv": 10095396.24, "avg_order_value": 361.04, "return_rate_pct": 5.06}, {"category": "Home & Living", "order_count": 19986, "total_gmv": 3719011.78, "avg_order_value": 186.08, "return_rate_pct": 4.9}, {"category": "Fashion", "order_count": 26137, "total_gmv": 2500251.77, "avg_order_value": 95.66, "return_rate_pct": 13.94}, {"category": "Sports & Outdoors", "order_count": 11915, "total_gmv": 1699141.44, "avg_order_value": 142.61, "return_rate_pct": 4.94}, {"category": "Beauty & Health", "order_count": 14000, "total_gmv": 1005226.0, "avg_order_value": 71.8, "return_rate_pct": 5.0}], "payments": [{"payment_method": "Credit Card", "order_count": 44355, "total_gmv": 8448143.11, "avg_order_value": 190.47, "return_rate_pct": 7.27}, {"payment_method": "Digital Wallet", "order_count": 27881, "total_gmv": 5314843.1, "avg_order_value": 190.63, "return_rate_pct": 7.34}, {"payment_method": "Debit Card", "order_count": 17819, "total_gmv": 3375061.24, "avg_order_value": 189.41, "return_rate_pct": 7.1}, {"payment_method": "BNPL", "order_count": 9945, "total_gmv": 1880979.78, "avg_order_value": 189.14, "return_rate_pct": 7.94}], "cat_reg": [{"region": "North America", "category": "Electronics", "order_count": 8934, "total_gmv": 3253997.89, "avg_order_value": 364.23, "return_rate_pct": 4.97}, {"region": "Europe", "category": "Electronics", "order_count": 7161, "total_gmv": 2567349.98, "avg_order_value": 358.52, "return_rate_pct": 5.24}, {"region": "Asia Pacific", "category": "Electronics", "order_count": 6770, "total_gmv": 2436423.93, "avg_order_value": 359.89, "return_rate_pct": 5.39}, {"region": "North America", "category": "Home & Living", "order_count": 6460, "total_gmv": 1205944.9, "avg_order_value": 186.68, "return_rate_pct": 5.17}, {"region": "Latin America", "category": "Electronics", "order_count": 2802, "total_gmv": 1021683.79, "avg_order_value": 364.63, "return_rate_pct": 4.68}, {"region": "Europe", "category": "Home & Living", "order_count": 5104, "total_gmv": 948120.85, "avg_order_value": 185.76, "return_rate_pct": 4.8}, {"region": "Asia Pacific", "category": "Home & Living", "order_count": 4893, "total_gmv": 909265.64, "avg_order_value": 185.83, "return_rate_pct": 4.62}, {"region": "Middle East", "category": "Electronics", "order_count": 2295, "total_gmv": 815940.65, "avg_order_value": 355.53, "return_rate_pct": 4.36}, {"region": "North America", "category": "Fashion", "order_count": 8402, "total_gmv": 801698.24, "avg_order_value": 95.42, "return_rate_pct": 13.96}, {"region": "Europe", "category": "Fashion", "order_count": 6686, "total_gmv": 633911.9, "avg_order_value": 94.81, "return_rate_pct": 14.54}, {"region": "Asia Pacific", "category": "Fashion", "order_count": 6389, "total_gmv": 619622.5, "avg_order_value": 96.98, "return_rate_pct": 13.9}, {"region": "North America", "category": "Sports & Outdoors", "order_count": 3794, "total_gmv": 540005.67, "avg_order_value": 142.33, "return_rate_pct": 5.48}, {"region": "Europe", "category": "Sports & Outdoors", "order_count": 3163, "total_gmv": 451194.16, "avg_order_value": 142.65, "return_rate_pct": 4.3}, {"region": "Asia Pacific", "category": "Sports & Outdoors", "order_count": 2868, "total_gmv": 409205.03, "avg_order_value": 142.68, "return_rate_pct": 5.06}, {"region": "Latin America", "category": "Home & Living", "order_count": 1955, "total_gmv": 368955.16, "avg_order_value": 188.72, "return_rate_pct": 5.17}, {"region": "North America", "category": "Beauty & Health", "order_count": 4537, "total_gmv": 325955.79, "avg_order_value": 71.84, "return_rate_pct": 5.14}, {"region": "Middle East", "category": "Home & Living", "order_count": 1574, "total_gmv": 286725.23, "avg_order_value": 182.16, "return_rate_pct": 4.7}, {"region": "Europe", "category": "Beauty & Health", "order_count": 3644, "total_gmv": 259507.28, "avg_order_value": 71.21, "return_rate_pct": 5.05}, {"region": "Latin America", "category": "Fashion", "order_count": 2589, "total_gmv": 248061.05, "avg_order_value": 95.81, "return_rate_pct": 13.09}, {"region": "Asia Pacific", "category": "Beauty & Health", "order_count": 3398, "total_gmv": 243085.3, "avg_order_value": 71.54, "return_rate_pct": 4.97}, {"region": "Middle East", "category": "Fashion", "order_count": 2071, "total_gmv": 196958.08, "avg_order_value": 95.1, "return_rate_pct": 13.09}, {"region": "Latin America", "category": "Sports & Outdoors", "order_count": 1176, "total_gmv": 170176.89, "avg_order_value": 144.71, "return_rate_pct": 4.85}, {"region": "Middle East", "category": "Sports & Outdoors", "order_count": 914, "total_gmv": 128559.69, "avg_order_value": 140.66, "return_rate_pct": 4.7}, {"region": "Latin America", "category": "Beauty & Health", "order_count": 1315, "total_gmv": 96092.92, "avg_order_value": 73.07, "return_rate_pct": 5.02}, {"region": "Middle East", "category": "Beauty & Health", "order_count": 1106, "total_gmv": 80584.71, "avg_order_value": 72.86, "return_rate_pct": 4.34}], "segments": [{"segment": "Champions", "customers": 1871, "avg_monetary": 3898.05, "avg_frequency": 19.37, "avg_recency_days": 36.69, "churn_rate_pct": 0.16, "total_revenue": 7293258.52}, {"segment": "At-Risk High-Value", "customers": 3364, "avg_monetary": 1605.37, "avg_frequency": 8.76, "avg_recency_days": 70.73, "churn_rate_pct": 1.72, "total_revenue": 5400449.97}, {"segment": "Loyal Growth", "customers": 3350, "avg_monetary": 1606.88, "avg_frequency": 8.7, "avg_recency_days": 70.48, "churn_rate_pct": 5.13, "total_revenue": 5383047.82}, {"segment": "Dormant / Price-Sensitive", "customers": 1336, "avg_monetary": 705.29, "avg_frequency": 3.85, "avg_recency_days": 322.08, "churn_rate_pct": 33.23, "total_revenue": 942270.92}], "risk": [{"risk_tier": "High Risk", "customers": 389, "avg_churn_prob": 0.81, "revenue_at_risk": 216165.15, "expected_annual_loss": 231945.07}, {"risk_tier": "Medium Risk", "customers": 434, "avg_churn_prob": 0.46, "revenue_at_risk": 294362.6, "expected_annual_loss": 145869.01}, {"risk_tier": "Low Risk", "customers": 9098, "avg_churn_prob": 0.02, "revenue_at_risk": 18508499.48, "expected_annual_loss": 132692.1}], "importance": [{"feature": "recency_days", "importance": 0.2231}, {"feature": "frequency", "importance": 0.1841}, {"feature": "monetary_value", "importance": 0.1337}, {"feature": "avg_session_minutes", "importance": 0.1155}, {"feature": "avg_order_value", "importance": 0.0788}, {"feature": "support_tickets", "importance": 0.0739}, {"feature": "tenure_months", "importance": 0.0665}, {"feature": "avg_discount_pct", "importance": 0.0658}, {"feature": "return_rate", "importance": 0.0585}], "ml_params": {"features": ["recency_days", "frequency", "monetary_value", "avg_order_value", "tenure_months", "support_tickets", "avg_session_minutes", "return_rate", "avg_discount_pct"], "scaler_mean": [98.754914, 10.051285, 1910.411769, 189.155349, 25.144405, 1.306074, 14.442981, 0.075887, 8.608557], "scaler_scale": [111.717833, 6.019689, 1268.782361, 65.469034, 13.609725, 1.150777, 5.132584, 0.107899, 1.871305], "intercept": -4.975422, "coefficients": [0.496081, -2.262277, -0.347347, 0.079928, -0.364349, 0.579788, -0.656584, 0.320122, -0.038053]}};
+    const ML_PARAMS = BI.ml_params;
+    const INPUT_IDS = ["f-recency", "f-freq", "f-monetary", "f-aov", "f-tenure", "f-tickets", "f-session", "f-return", "f-discount"];
+
+    function switchDashboard(evt, pageId) {
+      document.querySelectorAll(".dash-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".dash-page").forEach(p => p.classList.remove("active"));
+      evt.currentTarget.classList.add("active");
+      document.getElementById(pageId).classList.add("active");
+    }
+
+    function initSlicers() {
+      const regSel = document.getElementById("slicer-region");
+      const catSel = document.getElementById("slicer-category");
+      [...new Set(BI.cat_reg.map(r => r.region))].sort().forEach(r => {
+        const opt = document.createElement("option"); opt.value = r; opt.textContent = r; regSel.appendChild(opt);
+      });
+      [...new Set(BI.cat_reg.map(r => r.category))].sort().forEach(c => {
+        const opt = document.createElement("option"); opt.value = c; opt.textContent = c; catSel.appendChild(opt);
+      });
+      updateExecSlicers();
+    }
+
+    function updateExecSlicers() {
+      const reg = document.getElementById("slicer-region").value;
+      const cat = document.getElementById("slicer-category").value;
+      const rows = BI.cat_reg.filter(r => (reg === "ALL" || r.region === reg) && (cat === "ALL" || r.category === cat));
+      const gmv = rows.reduce((s, r) => s + r.total_gmv, 0);
+      const orders = rows.reduce((s, r) => s + r.order_count, 0);
+      const aov = orders > 0 ? gmv / orders : 0;
+      const avgRet = rows.length > 0 ? rows.reduce((s, r) => s + r.return_rate_pct * r.order_count, 0) / Math.max(orders, 1) : 0;
+
+      document.getElementById("flt-gmv").textContent = "$" + gmv.toLocaleString("en-US", { maximumFractionDigits: 0 });
+      document.getElementById("flt-orders").textContent = orders.toLocaleString("en-US");
+      document.getElementById("flt-aov").textContent = "$" + aov.toFixed(2);
+      document.getElementById("flt-ret").textContent = avgRet.toFixed(2) + "%";
+    }
+
+    function scoreChurn() {
+      const vals = INPUT_IDS.map(id => parseFloat(document.getElementById(id).value) || 0);
+      let z = ML_PARAMS.intercept;
+      for (let i = 0; i < vals.length; i++) {
+        const scaled = (vals[i] - ML_PARAMS.scaler_mean[i]) / ML_PARAMS.scaler_scale[i];
+        z += scaled * ML_PARAMS.coefficients[i];
+      }
+      const prob = 1.0 / (1.0 + Math.exp(-z));
+      const probEl = document.getElementById("sim-prob");
+      const tierEl = document.getElementById("sim-tier");
+      const actionEl = document.getElementById("sim-action");
+      probEl.textContent = (prob * 100).toFixed(1) + "%";
+
+      if (prob >= 0.65) {
+        probEl.style.color = "var(--ruby)"; tierEl.style.color = "var(--ruby)"; tierEl.textContent = "High Risk";
+        actionEl.textContent = "Trigger priority concierge outreach + 15% win-back voucher & resolve open support tickets.";
+      } else if (prob >= 0.30) {
+        probEl.style.color = "var(--amber)"; tierEl.style.color = "var(--amber)"; tierEl.textContent = "Medium Risk";
+        actionEl.textContent = "Enroll in personalized re-engagement email series with category-matched bundle offer.";
+      } else {
+        probEl.style.color = "var(--emerald)"; tierEl.style.color = "var(--emerald)"; tierEl.textContent = "Low Risk";
+        actionEl.textContent = "Maintain loyalty cadence; cross-sell complementary categories or VIP early access.";
+      }
+    }
+
+    function filterWatchlist() {
+      const q = document.getElementById("watchlist-search").value.toLowerCase();
+      document.querySelectorAll("#watchlist-table tbody tr").forEach(tr => {
+        tr.style.display = tr.textContent.toLowerCase().includes(q) ? "" : "none";
+      });
+    }
+
+    function openLightbox(src, title) {
+      document.getElementById("lightbox-img").src = src;
+      document.getElementById("lightbox-caption").textContent = title;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function initCharts() {
+      if (typeof Chart === "undefined") return;
+      new Chart(document.getElementById("chart-monthly"), {
+        type: "line",
+        data: {
+          labels: BI.monthly.map(d => d.year_month),
+          datasets: [{ label: "Monthly GMV ($)", data: BI.monthly.map(d => d.total_gmv), borderColor: "#533afd", backgroundColor: "rgba(83,58,253,0.12)", fill: true, tension: 0.3 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      new Chart(document.getElementById("chart-regions"), {
+        type: "bar",
+        data: {
+          labels: BI.regions.map(d => d.region),
+          datasets: [{ label: "Total GMV ($)", data: BI.regions.map(d => d.total_gmv), backgroundColor: ["#0d253d", "#533afd", "#2e75b6", "#4bacc6", "#8064a2"] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      new Chart(document.getElementById("chart-importance"), {
+        type: "bar",
+        data: {
+          labels: BI.importance.map(d => d.feature),
+          datasets: [{ label: "Importance", data: BI.importance.map(d => d.importance), backgroundColor: "#533afd" }]
+        },
+        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false }
+      });
+      new Chart(document.getElementById("chart-risk"), {
+        type: "bar",
+        data: {
+          labels: BI.risk.map(d => d.risk_tier),
+          datasets: [{ label: "Expected Annual Loss ($)", data: BI.risk.map(d => d.expected_annual_loss), backgroundColor: ["#ea2261", "#d97706", "#2e75b6"] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      new Chart(document.getElementById("chart-segments"), {
+        type: "bar",
+        data: {
+          labels: BI.segments.map(d => d.segment),
+          datasets: [{ label: "Total Revenue ($)", data: BI.segments.map(d => d.total_revenue), backgroundColor: "#0d253d" }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      new Chart(document.getElementById("chart-seg-churn"), {
+        type: "bar",
+        data: {
+          labels: BI.segments.map(d => d.segment),
+          datasets: [{ label: "Churn Rate (%)", data: BI.segments.map(d => d.churn_rate_pct), backgroundColor: "#ea2261" }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      new Chart(document.getElementById("chart-categories"), {
+        type: "bar",
+        data: {
+          labels: BI.categories.map(d => d.category),
+          datasets: [{ label: "Total GMV ($)", data: BI.categories.map(d => d.total_gmv), backgroundColor: "#533afd" }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      new Chart(document.getElementById("chart-payments"), {
+        type: "doughnut",
+        data: {
+          labels: BI.payments.map(d => d.payment_method),
+          datasets: [{ data: BI.payments.map(d => d.total_gmv), backgroundColor: ["#0d253d", "#533afd", "#4bacc6", "#ea2261"] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    INPUT_IDS.forEach(id => document.getElementById(id).addEventListener("input", scoreChurn));
+    initSlicers();
+    scoreChurn();
+    initCharts();
+  </script>
+</body>
+</html>

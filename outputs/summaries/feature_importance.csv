@@ -1,0 +1,10 @@
+feature,importance
+recency_days,0.2231
+frequency,0.1841
+monetary_value,0.1337
+avg_session_minutes,0.1155
+avg_order_value,0.0788
+support_tickets,0.0739
+tenure_months,0.0665
+avg_discount_pct,0.0658
+return_rate,0.0585

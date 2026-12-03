@@ -1,0 +1,26 @@
+customer_id,region,segment,recency_days,frequency,monetary_value,predicted_annual_clv,churn_probability,expected_revenue_at_risk,risk_tier
+CUST009075,Asia Pacific,Dormant / Price-Sensitive,491,5,2417.18,13858.56,0.9048,12539.23,High Risk
+CUST003663,Latin America,At-Risk High-Value,146,13,2082.53,8192.42,0.6298,5159.59,Medium Risk
+CUST002428,Asia Pacific,Loyal Growth,110,12,2246.88,8801.4,0.5613,4940.23,Medium Risk
+CUST005988,Europe,Loyal Growth,147,6,872.85,5324.81,0.8782,4676.25,High Risk
+CUST007409,Asia Pacific,Champions,128,15,4087.34,7197.83,0.6425,4624.61,Medium Risk
+CUST005880,North America,Dormant / Price-Sensitive,266,8,1622.16,4854.23,0.8577,4163.47,High Risk
+CUST008845,Asia Pacific,Dormant / Price-Sensitive,310,2,1965.36,4675.01,0.8655,4046.22,High Risk
+CUST008463,Asia Pacific,Dormant / Price-Sensitive,309,5,1153.05,4693.71,0.8597,4035.18,High Risk
+CUST000588,Europe,Loyal Growth,155,11,2382.82,5847.63,0.6815,3985.16,High Risk
+CUST009399,Asia Pacific,Loyal Growth,110,5,1307.07,3929.68,0.9462,3718.26,High Risk
+CUST002144,Asia Pacific,Dormant / Price-Sensitive,391,6,1861.0,5598.5,0.6559,3672.06,High Risk
+CUST007564,Europe,At-Risk High-Value,118,3,1057.33,4241.73,0.8646,3667.4,High Risk
+CUST000158,Asia Pacific,Dormant / Price-Sensitive,288,5,1266.72,5105.82,0.7131,3640.96,High Risk
+CUST001178,Europe,Dormant / Price-Sensitive,258,4,1589.07,4863.31,0.6757,3286.14,High Risk
+CUST009129,North America,Loyal Growth,180,3,792.57,4734.97,0.6931,3281.81,High Risk
+CUST005749,Middle East,Champions,281,12,3919.76,15485.02,0.209,3236.37,Low Risk
+CUST001127,Europe,Dormant / Price-Sensitive,255,5,974.74,5853.11,0.5458,3194.63,Medium Risk
+CUST003234,North America,Dormant / Price-Sensitive,259,2,624.68,3740.78,0.8519,3186.77,High Risk
+CUST000160,Asia Pacific,Dormant / Price-Sensitive,520,4,1546.91,3693.17,0.8513,3144.0,High Risk
+CUST003417,Asia Pacific,Loyal Growth,129,11,2462.79,9754.03,0.3182,3103.73,Medium Risk
+CUST003554,Europe,Dormant / Price-Sensitive,215,3,743.17,4537.84,0.6604,2996.79,High Risk
+CUST001448,Europe,Loyal Growth,183,6,1075.68,4229.05,0.6896,2916.35,High Risk
+CUST005068,Europe,Dormant / Price-Sensitive,598,1,486.52,2977.2,0.9706,2889.67,High Risk
+CUST000637,Asia Pacific,Dormant / Price-Sensitive,220,3,908.28,3736.51,0.7698,2876.37,High Risk
+CUST006947,Asia Pacific,Champions,114,13,4341.99,10784.0,0.249,2685.22,Low Risk

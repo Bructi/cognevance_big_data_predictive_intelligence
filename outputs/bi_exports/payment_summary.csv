@@ -1,0 +1,5 @@
+payment_method,order_count,total_gmv,avg_order_value,return_rate_pct
+Credit Card,44355,8448143.11,190.47,7.27
+Digital Wallet,27881,5314843.1,190.63,7.34
+Debit Card,17819,3375061.24,189.41,7.1
+BNPL,9945,1880979.78,189.14,7.94

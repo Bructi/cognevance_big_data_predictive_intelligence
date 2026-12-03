@@ -1,0 +1,5 @@
+segment,customers,avg_monetary,avg_frequency,avg_recency_days,churn_rate_pct,total_revenue
+Champions,1871,3898.05,19.37,36.69,0.16,7293258.52
+At-Risk High-Value,3364,1605.37,8.76,70.73,1.72,5400449.97
+Loyal Growth,3350,1606.88,8.7,70.48,5.13,5383047.82
+Dormant / Price-Sensitive,1336,705.29,3.85,322.08,33.23,942270.92
